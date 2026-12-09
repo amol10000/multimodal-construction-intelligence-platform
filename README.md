@@ -1,5 +1,8 @@
 # Multimodal Construction Intelligence Platform
 
+**[VIST LIVE DEMO]
+(https://multimodal-construction-intelligence-platform-2.ai.studio/login)**
+
 An end-to-end AI-powered web application for construction site safety inspection, concrete crack detection, phased project scheduling, material cost estimation, and automated engineering PDF report generation.
 
 ---
