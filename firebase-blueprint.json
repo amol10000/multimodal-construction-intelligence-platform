@@ -1,0 +1,369 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated engineer or administrator profile stored securely per user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["engineer", "admin"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "SafetyInspection": {
+      "title": "SafetyInspection",
+      "description": "AI-powered construction site PPE and hazard analysis record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "siteName": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "siteZone": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "imageName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "workersDetected": {
+          "type": "integer"
+        },
+        "helmetsMissing": {
+          "type": "integer"
+        },
+        "vestsMissing": {
+          "type": "integer"
+        },
+        "complianceRate": {
+          "type": "number"
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"],
+          "maxLength": 20
+        },
+        "findings": {
+          "type": "array",
+          "description": "Bounded list of detected safety findings (max 25)."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "siteName",
+        "siteZone",
+        "imageName",
+        "workersDetected",
+        "helmetsMissing",
+        "vestsMissing",
+        "complianceRate",
+        "riskLevel",
+        "findings",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "CrackAnalysis": {
+      "title": "CrackAnalysis",
+      "description": "AI vision structural concrete crack detection and severity record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "structureName": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "elementType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "imageName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "cracksDetected": {
+          "type": "integer"
+        },
+        "maxSeverity": {
+          "type": "string",
+          "enum": ["None", "Minor", "Moderate", "Severe", "Critical"],
+          "maxLength": 20
+        },
+        "estimatedMaxWidthMm": {
+          "type": "number"
+        },
+        "cracks": {
+          "type": "array",
+          "description": "Bounded list of detected crack annotations (max 25)."
+        },
+        "structuralRecommendation": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "structureName",
+        "elementType",
+        "imageName",
+        "cracksDetected",
+        "maxSeverity",
+        "estimatedMaxWidthMm",
+        "cracks",
+        "structuralRecommendation",
+        "createdAt"
+      ]
+    },
+    "ProjectSchedule": {
+      "title": "ProjectSchedule",
+      "description": "AI-generated construction schedule with phases and milestones.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "projectType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "areaSqFt": {
+          "type": "number"
+        },
+        "floors": {
+          "type": "integer"
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "totalDurationWeeks": {
+          "type": "integer"
+        },
+        "phases": {
+          "type": "array",
+          "description": "Bounded list of scheduled construction phases (max 25)."
+        },
+        "criticalPathNote": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "projectTitle",
+        "projectType",
+        "areaSqFt",
+        "floors",
+        "startDate",
+        "totalDurationWeeks",
+        "phases",
+        "criticalPathNote",
+        "createdAt"
+      ]
+    },
+    "CostEstimate": {
+      "title": "CostEstimate",
+      "description": "Material quantity takeoff and construction cost calculation record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "estimateTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "projectType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "contingencyPct": {
+          "type": "number"
+        },
+        "overheadPct": {
+          "type": "number"
+        },
+        "totalMaterialCost": {
+          "type": "number"
+        },
+        "totalEstimatedCost": {
+          "type": "number"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of material line items (max 50)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "estimateTitle",
+        "projectType",
+        "currency",
+        "contingencyPct",
+        "overheadPct",
+        "totalMaterialCost",
+        "totalEstimatedCost",
+        "items",
+        "createdAt"
+      ]
+    },
+    "AiReport": {
+      "title": "AiReport",
+      "description": "Synthesized executive PDF report combining inspection, schedule, and cost findings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "projectName": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "inspectorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "overallRiskRating": {
+          "type": "string",
+          "enum": ["Low", "Moderate", "Elevated", "Critical"],
+          "maxLength": 20
+        },
+        "executiveSummary": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "safetyOverview": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "structuralOverview": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "scheduleCostOverview": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "recommendations": {
+          "type": "array",
+          "description": "Bounded list of actionable engineering recommendations (max 15)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "reportTitle",
+        "projectName",
+        "inspectorName",
+        "overallRiskRating",
+        "executiveSummary",
+        "safetyOverview",
+        "structuralOverview",
+        "scheduleCostOverview",
+        "recommendations",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile documents restricted to the owning user or admin."
+    },
+    "/safetyInspections/{inspectionId}": {
+      "schema": { "$ref": "#/entities/SafetyInspection" },
+      "description": "Construction site safety inspection logs owned by a verified user."
+    },
+    "/crackAnalyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/CrackAnalysis" },
+      "description": "Concrete surface crack detection records owned by a verified user."
+    },
+    "/projectSchedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/ProjectSchedule" },
+      "description": "AI-generated construction schedules owned by a verified user."
+    },
+    "/costEstimates/{estimateId}": {
+      "schema": { "$ref": "#/entities/CostEstimate" },
+      "description": "Construction material cost estimates owned by a verified user."
+    },
+    "/aiReports/{reportId}": {
+      "schema": { "$ref": "#/entities/AiReport" },
+      "description": "Synthesized multimodal engineering reports owned by a verified user."
+    }
+  }
+}

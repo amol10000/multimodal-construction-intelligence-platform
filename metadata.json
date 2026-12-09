@@ -1,0 +1,6 @@
+{
+  "name": "Multimodal Construction Intelligence Platform",
+  "description": "AI-powered construction site safety inspection, concrete crack detection, project scheduling, cost estimation, and executive PDF reporting platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

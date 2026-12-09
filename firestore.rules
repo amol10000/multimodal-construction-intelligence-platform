@@ -1,0 +1,295 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default deny all reads and writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(ownerId) {
+      return isVerifiedUser() && request.auth.uid == ownerId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        (request.auth.token.email == 'amolgore808@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Entity Validation Blueprints ---
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 160
+        && data.role is string && data.role in ['engineer', 'admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSafetyInspection(data) {
+      return data.keys().hasAll([
+          'ownerId', 'siteName', 'siteZone', 'imageName',
+          'workersDetected', 'helmetsMissing', 'vestsMissing',
+          'complianceRate', 'riskLevel', 'findings', 'summary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'siteName', 'siteZone', 'imageName',
+          'workersDetected', 'helmetsMissing', 'vestsMissing',
+          'complianceRate', 'riskLevel', 'findings', 'summary', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.siteName is string && data.siteName.size() >= 1 && data.siteName.size() <= 140
+        && data.siteZone is string && data.siteZone.size() >= 1 && data.siteZone.size() <= 100
+        && data.imageName is string && data.imageName.size() >= 1 && data.imageName.size() <= 160
+        && data.workersDetected is int && data.workersDetected >= 0 && data.workersDetected <= 500
+        && data.helmetsMissing is int && data.helmetsMissing >= 0 && data.helmetsMissing <= 500
+        && data.vestsMissing is int && data.vestsMissing >= 0 && data.vestsMissing <= 500
+        && data.complianceRate is number && data.complianceRate >= 0 && data.complianceRate <= 100
+        && data.riskLevel is string && data.riskLevel in ['Low', 'Medium', 'High', 'Critical']
+        && data.findings is list && data.findings.size() <= 25
+        && (data.findings.size() == 0 || data.findings[0] is map)
+        && data.summary is string && data.summary.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCrackAnalysis(data) {
+      return data.keys().hasAll([
+          'ownerId', 'structureName', 'elementType', 'imageName',
+          'cracksDetected', 'maxSeverity', 'estimatedMaxWidthMm',
+          'cracks', 'structuralRecommendation', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'structureName', 'elementType', 'imageName',
+          'cracksDetected', 'maxSeverity', 'estimatedMaxWidthMm',
+          'cracks', 'structuralRecommendation', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.structureName is string && data.structureName.size() >= 1 && data.structureName.size() <= 140
+        && data.elementType is string && data.elementType.size() >= 1 && data.elementType.size() <= 80
+        && data.imageName is string && data.imageName.size() >= 1 && data.imageName.size() <= 160
+        && data.cracksDetected is int && data.cracksDetected >= 0 && data.cracksDetected <= 200
+        && data.maxSeverity is string && data.maxSeverity in ['None', 'Minor', 'Moderate', 'Severe', 'Critical']
+        && data.estimatedMaxWidthMm is number && data.estimatedMaxWidthMm >= 0 && data.estimatedMaxWidthMm <= 500
+        && data.cracks is list && data.cracks.size() <= 25
+        && (data.cracks.size() == 0 || data.cracks[0] is map)
+        && data.structuralRecommendation is string && data.structuralRecommendation.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidProjectSchedule(data) {
+      return data.keys().hasAll([
+          'ownerId', 'projectTitle', 'projectType', 'areaSqFt',
+          'floors', 'startDate', 'totalDurationWeeks', 'phases',
+          'criticalPathNote', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'projectTitle', 'projectType', 'areaSqFt',
+          'floors', 'startDate', 'totalDurationWeeks', 'phases',
+          'criticalPathNote', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 140
+        && data.projectType is string && data.projectType.size() >= 1 && data.projectType.size() <= 80
+        && data.areaSqFt is number && data.areaSqFt > 0 && data.areaSqFt <= 100000000
+        && data.floors is int && data.floors >= 1 && data.floors <= 250
+        && data.startDate is string && data.startDate.size() >= 4 && data.startDate.size() <= 20
+        && data.totalDurationWeeks is int && data.totalDurationWeeks >= 1 && data.totalDurationWeeks <= 1040
+        && data.phases is list && data.phases.size() <= 25
+        && (data.phases.size() == 0 || data.phases[0] is map)
+        && data.criticalPathNote is string && data.criticalPathNote.size() <= 1500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCostEstimate(data) {
+      return data.keys().hasAll([
+          'ownerId', 'estimateTitle', 'projectType', 'currency',
+          'contingencyPct', 'overheadPct', 'totalMaterialCost',
+          'totalEstimatedCost', 'items', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'estimateTitle', 'projectType', 'currency',
+          'contingencyPct', 'overheadPct', 'totalMaterialCost',
+          'totalEstimatedCost', 'items', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.estimateTitle is string && data.estimateTitle.size() >= 1 && data.estimateTitle.size() <= 140
+        && data.projectType is string && data.projectType.size() >= 1 && data.projectType.size() <= 80
+        && data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 10
+        && data.contingencyPct is number && data.contingencyPct >= 0 && data.contingencyPct <= 100
+        && data.overheadPct is number && data.overheadPct >= 0 && data.overheadPct <= 100
+        && data.totalMaterialCost is number && data.totalMaterialCost >= 0
+        && data.totalEstimatedCost is number && data.totalEstimatedCost >= 0
+        && data.items is list && data.items.size() <= 50
+        && (data.items.size() == 0 || data.items[0] is map)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAiReport(data) {
+      return data.keys().hasAll([
+          'ownerId', 'reportTitle', 'projectName', 'inspectorName',
+          'overallRiskRating', 'executiveSummary', 'safetyOverview',
+          'structuralOverview', 'scheduleCostOverview', 'recommendations', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'reportTitle', 'projectName', 'inspectorName',
+          'overallRiskRating', 'executiveSummary', 'safetyOverview',
+          'structuralOverview', 'scheduleCostOverview', 'recommendations', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.reportTitle is string && data.reportTitle.size() >= 1 && data.reportTitle.size() <= 160
+        && data.projectName is string && data.projectName.size() >= 1 && data.projectName.size() <= 140
+        && data.inspectorName is string && data.inspectorName.size() >= 1 && data.inspectorName.size() <= 120
+        && data.overallRiskRating is string && data.overallRiskRating in ['Low', 'Moderate', 'Elevated', 'Critical']
+        && data.executiveSummary is string && data.executiveSummary.size() <= 3000
+        && data.safetyOverview is string && data.safetyOverview.size() <= 2500
+        && data.structuralOverview is string && data.structuralOverview.size() <= 2500
+        && data.scheduleCostOverview is string && data.scheduleCostOverview.size() <= 2500
+        && data.recommendations is list && data.recommendations.size() <= 15
+        && (data.recommendations.size() == 0 || data.recommendations[0] is string)
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().role == 'engineer' || isAdmin());
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /safetyInspections/{inspectionId} {
+      allow get: if isValidId(inspectionId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isVerifiedUser() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(inspectionId)
+        && isValidSafetyInspection(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(inspectionId)
+        && isValidSafetyInspection(incoming())
+        && (isOwner(existing().ownerId) || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['siteName', 'siteZone', 'summary']);
+      allow delete: if isValidId(inspectionId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    match /crackAnalyses/{analysisId} {
+      allow get: if isValidId(analysisId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isVerifiedUser() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(analysisId)
+        && isValidCrackAnalysis(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(analysisId)
+        && isValidCrackAnalysis(incoming())
+        && (isOwner(existing().ownerId) || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['structureName', 'elementType', 'structuralRecommendation']);
+      allow delete: if isValidId(analysisId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    match /projectSchedules/{scheduleId} {
+      allow get: if isValidId(scheduleId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isVerifiedUser() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(scheduleId)
+        && isValidProjectSchedule(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(scheduleId)
+        && isValidProjectSchedule(incoming())
+        && (isOwner(existing().ownerId) || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['projectTitle', 'phases', 'criticalPathNote']);
+      allow delete: if isValidId(scheduleId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    match /costEstimates/{estimateId} {
+      allow get: if isValidId(estimateId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isVerifiedUser() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(estimateId)
+        && isValidCostEstimate(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(estimateId)
+        && isValidCostEstimate(incoming())
+        && (isOwner(existing().ownerId) || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['estimateTitle', 'contingencyPct', 'overheadPct', 'totalMaterialCost', 'totalEstimatedCost', 'items']);
+      allow delete: if isValidId(estimateId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    match /aiReports/{reportId} {
+      allow get: if isValidId(reportId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isVerifiedUser() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidAiReport(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidAiReport(incoming())
+        && (isOwner(existing().ownerId) || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['reportTitle', 'executiveSummary', 'recommendations']);
+      allow delete: if isValidId(reportId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+  }
+}
